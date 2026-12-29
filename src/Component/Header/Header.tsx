@@ -1,27 +1,40 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type Variants,
+} from "framer-motion";
 import Link from "next/link";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
-import { HiArrowDown, HiExternalLink } from "react-icons/hi";
-import { BsCodeSlash, BsSoundwave } from "react-icons/bs";
+import {
+  BsCodeSlash,
+  BsSoundwave,
+  BsLightningChargeFill,
+} from "react-icons/bs";
+import { HiArrowUpRight } from "react-icons/hi2";
+import { SiNextdotjs } from "react-icons/si";
+import "./Header.css";
 
 const SOCIAL_LINKS = [
   {
     href: "https://github.com/abhin333",
-    icon: <FaGithub size={20} />,
+    icon: <FaGithub size={17} />,
     label: "GitHub",
   },
   {
     href: "https://linkedin.com/in/abhin",
-    icon: <FaLinkedinIn size={20} />,
+    icon: <FaLinkedinIn size={17} />,
     label: "LinkedIn",
   },
   {
     href: "mailto:abhinpradeepan123@gmail.com",
-    icon: <MdEmail size={20} />,
+    icon: <MdEmail size={18} />,
     label: "Email",
   },
 ];
@@ -29,16 +42,95 @@ const SOCIAL_LINKS = [
 const TECH_BADGES = [
   "Next.js",
   "React",
+  "React Native CLI",
   "TypeScript",
   "Node.js",
   "MongoDB",
   "Tailwind",
 ];
 
-const Header = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+const ROLES = [
+  "Full-Stack Web Developer /Front end Developer",
+  "Next.js & React Architect",
+  "Interactive UI Craftsman",
+];
 
-  // Particle animation
+const METRICS = [
+  { value: "1+ Yr", label: "Experience" },
+  { value: "10+", label: "Projects" },
+  { value: "5+", label: "Clients" },
+];
+
+type TabKey = "config" | "skills";
+
+const EASE_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, delay, ease: EASE_OUT },
+  }),
+};
+
+const Header = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState<TabKey>("config");
+
+  // 3D Tilt motion values
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), {
+    stiffness: 220,
+    damping: 24,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-8, 8]), {
+    stiffness: 220,
+    damping: 24,
+  });
+
+  // Cycle roles smoothly
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % ROLES.length);
+    }, 3200);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Mouse-tracking spotlight via CSS variables (zero re-renders)
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const rect = section.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    section.style.setProperty("--mouse-x", `${x}%`);
+    section.style.setProperty("--mouse-y", `${y}%`);
+  };
+
+  // 3D Card tilt + glass glare tracking
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx);
+    mouseY.set(ny);
+    card.style.setProperty("--card-x", `${(nx + 0.5) * 100}%`);
+    card.style.setProperty("--card-y", `${(ny + 0.5) * 100}%`);
+  };
+
+  const handleCardMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Constellation particle animation
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -52,31 +144,26 @@ const Header = () => {
     resize();
     window.addEventListener("resize", resize);
 
-    const particles: {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-      opacity: number;
-    }[] = [];
-    for (let i = 0; i < 80; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        size: Math.random() * 2 + 0.5,
-        opacity: Math.random() * 0.5 + 0.1,
-      });
-    }
+    const particleCount = window.innerWidth < 768 ? 38 : 68;
+    const particles = Array.from({ length: particleCount }, (_, i) => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      size: Math.random() * 1.8 + 0.7,
+      opacity: Math.random() * 0.45 + 0.15,
+      isPurple: i % 4 === 0,
+    }));
 
     let animId: number;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
+
         if (p.x < 0) p.x = canvas.width;
         if (p.x > canvas.width) p.x = 0;
         if (p.y < 0) p.y = canvas.height;
@@ -84,9 +171,27 @@ const Header = () => {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${p.opacity})`;
+        ctx.fillStyle = p.isPurple
+          ? `rgba(168, 85, 247, ${p.opacity})`
+          : `rgba(34, 211, 238, ${p.opacity})`;
         ctx.fill();
-      });
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / 115) * 0.12})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+
       animId = requestAnimationFrame(animate);
     };
     animate();
@@ -97,20 +202,24 @@ const Header = () => {
     };
   }, []);
 
+  const triggerAiAudio = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("trigger-ai-audio", {
+          detail: { prompt: "introduce" },
+        }),
+      );
+    }
+  };
+
   return (
     <section
       id="hero"
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        position: "relative",
-        overflow: "hidden",
-        paddingTop: "6rem",
-      }}
+      ref={sectionRef}
+      onMouseMove={handleMouseMove}
+      className="hero-section"
     >
-      {/* Particle Canvas */}
+      {/* Constellation Canvas */}
       <canvas
         ref={canvasRef}
         style={{
@@ -121,336 +230,419 @@ const Header = () => {
         }}
       />
 
-      {/* Ambient glow blobs */}
-      <div
-        style={{
-          position: "absolute",
-          top: "20%",
-          left: "10%",
-          width: "400px",
-          height: "400px",
-          background:
-            "radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%)",
-          borderRadius: "50%",
-          filter: "blur(40px)",
-          animation: "float 8s ease-in-out infinite",
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: "20%",
-          right: "10%",
-          width: "300px",
-          height: "300px",
-          background:
-            "radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%)",
-          borderRadius: "50%",
-          filter: "blur(40px)",
-          animation: "float 10s ease-in-out infinite reverse",
-          pointerEvents: "none",
-        }}
-      />
+      {/* Interactive Spotlight, Vignette & Ambient Orbs */}
+      <div className="hero-spotlight" />
+      <div className="hero-vignette" />
+      <div className="hero-orb hero-orb--cyan" />
+      <div className="hero-orb hero-orb--purple" />
+      <div className="hero-orb hero-orb--pink" />
 
-      {/* Hero Content */}
-      <div
-        className="container"
-        style={{
-          position: "relative",
-          zIndex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          textAlign: "center",
-          gap: "1.5rem",
-        }}
-      >
-        {/* Status Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.4rem 1rem",
-            background: "rgba(34, 211, 238, 0.08)",
-            border: "1px solid rgba(34, 211, 238, 0.25)",
-            borderRadius: "50px",
-            fontSize: "0.82rem",
-            fontWeight: 500,
-            color: "#22d3ee",
-          }}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: "#22c55e",
-              boxShadow: "0 0 10px #22c55e",
-              display: "inline-block",
-              animation: "pulse 2s ease-in-out infinite",
-            }}
-          />
-          🟢 Available for work & projects
-        </motion.div>
-
-        {/* Greeting */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          style={{
-            fontSize: "1.1rem",
-            color: "#94a3b8",
-            fontWeight: 500,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-          }}
-        >
-          Hello, I&apos;m
-        </motion.p>
-
-        {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "clamp(3.5rem, 10vw, 7rem)",
-            fontWeight: 800,
-            lineHeight: 1,
-            margin: 0,
-          }}
-        >
-          <span className="gradient-text">Abhin.v</span>
-        </motion.h1>
-
-        {/* Dynamic Headline */}
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "clamp(1.1rem, 3vw, 1.8rem)",
-            fontWeight: 600,
-            color: "#e2e8f0",
-            maxWidth: "700px",
-            lineHeight: 1.3,
-          }}
-        >
-          Crafting <span className="gradient-text-cyan">Fast, Interactive</span>{" "}
-          &amp; <span style={{ color: "#a855f7" }}>Scalable</span> Web
-          Experiences
-        </motion.h2>
-
-        {/* Bio */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          style={{
-            maxWidth: "550px",
-            color: "#94a3b8",
-            fontSize: "1rem",
-            lineHeight: 1.8,
-          }}
-        >
-          Full-Stack Web Developer specializing in React, Next.js . Building
-          performant, accessible, and beautiful digital experiences.
-        </motion.p>
-
-        {/* Tech Badges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: "0.5rem",
-          }}
-        >
-          {TECH_BADGES.map((tech) => (
-            <span
-              key={tech}
-              style={{
-                padding: "0.3rem 0.75rem",
-                background: "rgba(34,211,238,0.06)",
-                border: "1px solid rgba(34,211,238,0.15)",
-                borderRadius: "6px",
-                fontSize: "0.75rem",
-                fontFamily: "'JetBrains Mono', monospace",
-                color: "#22d3ee",
-                fontWeight: 500,
-              }}
+      <div className="container hero-container">
+        <div className="hero-grid">
+          {/* Left Column: Editorial Intro */}
+          <div className="hero-content">
+            {/* Status Pill */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0}
+              className="hero-status-pill"
             >
-              {tech}
-            </span>
-          ))}
-        </motion.div>
+              <span className="hero-status-dot-wrap">
+                <span className="hero-status-ring" />
+                <span className="hero-status-dot" />
+              </span>
+              <span>Available for work &amp; projects</span>
+            </motion.div>
 
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          style={{
-            display: "flex",
-            gap: "1rem",
-            flexWrap: "wrap",
-            justifyContent: "center",
-          }}
-        >
-          <Link href="#projects" className="btn-primary">
-            <BsCodeSlash size={16} />
-            Explore Projects
-          </Link>
-          <Link href="#contact" className="btn-outline">
-            <MdEmail size={16} />
-            Contact Me
-          </Link>
-          <button
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                window.dispatchEvent(
-                  new CustomEvent("trigger-ai-audio", {
-                    detail: { prompt: "introduce" },
-                  })
-                );
-              }
-            }}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.55rem",
-              padding: "0.75rem 1.6rem",
-              background:
-                "linear-gradient(135deg, rgba(34,211,238,0.18), rgba(168,85,247,0.22))",
-              border: "1px solid rgba(34, 211, 238, 0.45)",
-              borderRadius: "50px",
-              color: "#22d3ee",
-              fontWeight: 700,
-              fontSize: "0.9rem",
-              cursor: "pointer",
-              boxShadow: "0 0 25px rgba(34,211,238,0.25)",
-              transition: "all 0.3s ease",
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background =
-                "linear-gradient(135deg, rgba(34,211,238,0.3), rgba(168,85,247,0.35))";
-              (e.currentTarget as HTMLElement).style.boxShadow =
-                "0 0 35px rgba(34,211,238,0.45)";
-              (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background =
-                "linear-gradient(135deg, rgba(34,211,238,0.18), rgba(168,85,247,0.22))";
-              (e.currentTarget as HTMLElement).style.boxShadow =
-                "0 0 25px rgba(34,211,238,0.25)";
-              (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-            }}
+            {/* Eyebrow */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.08}
+              className="hero-eyebrow"
+            >
+              <span className="hero-eyebrow-line" />
+              <span>Hello, World — I&apos;m</span>
+            </motion.div>
+
+            {/* Name */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.16}
+              className="hero-name-wrap"
+            >
+              <div className="hero-name-aura" aria-hidden="true" />
+              <h1 className="hero-name">
+                <span className="gradient-text">Abhin.v</span>
+              </h1>
+            </motion.div>
+
+            {/* Animated Role Switcher */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.22}
+              className="hero-role-row"
+            >
+              <span className="hero-role-prefix">&gt;_</span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={ROLES[roleIndex]}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: EASE_OUT }}
+                >
+                  {ROLES[roleIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Dynamic Headline */}
+            <motion.h2
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.28}
+              className="hero-headline"
+            >
+              Crafting{" "}
+              <span className="gradient-text-cyan">Fast, Interactive</span>{" "}
+              &amp; <span style={{ color: "#a855f7" }}>Scalable</span> Web
+              Experiences
+            </motion.h2>
+
+            {/* Bio */}
+            <motion.p
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.34}
+              className="hero-bio"
+            >
+              Full-Stack Web Developer specializing in React, Next.js &amp;
+              TypeScript. Building performant, accessible, and visually refined
+              digital products.
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.42}
+              className="hero-cta-group"
+            >
+              <Link href="#projects" className="btn-primary hero-btn-shine">
+                <BsCodeSlash size={16} />
+                <span>Explore Projects</span>
+              </Link>
+
+              <Link href="#contact" className="btn-outline">
+                <MdEmail size={16} />
+                <span>Contact Me</span>
+              </Link>
+            </motion.div>
+
+            {/* Social Links */}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.5}
+              className="hero-socials"
+            >
+              {SOCIAL_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.label}
+                  className="hero-social-link"
+                >
+                  {link.icon}
+                  <span className="hero-social-label">{link.label}</span>
+                  <HiArrowUpRight size={13} className="hero-social-arrow" />
+                </a>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right Column: 3D Tilt Glassmorphic Terminal & Stack Card */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT }}
+            className="hero-visual"
           >
-            <BsSoundwave size={18} />
-            <span>🎙️ AI Audio Intro</span>
-          </button>
-        </motion.div>
-
-        {/* Social Icons */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          style={{ display: "flex", gap: "1rem", marginTop: "0.5rem" }}
-        >
-          {SOCIAL_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={link.label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "44px",
-                height: "44px",
-                borderRadius: "12px",
-                background: "rgba(34,211,238,0.06)",
-                border: "1px solid rgba(34,211,238,0.15)",
-                color: "#94a3b8",
-                textDecoration: "none",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#22d3ee";
-                (e.currentTarget as HTMLElement).style.borderColor =
-                  "rgba(34,211,238,0.5)";
-                (e.currentTarget as HTMLElement).style.background =
-                  "rgba(34,211,238,0.12)";
-                (e.currentTarget as HTMLElement).style.boxShadow =
-                  "0 0 20px rgba(34,211,238,0.2)";
-                (e.currentTarget as HTMLElement).style.transform =
-                  "translateY(-3px)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#94a3b8";
-                (e.currentTarget as HTMLElement).style.borderColor =
-                  "rgba(34,211,238,0.15)";
-                (e.currentTarget as HTMLElement).style.background =
-                  "rgba(34,211,238,0.06)";
-                (e.currentTarget as HTMLElement).style.boxShadow = "none";
-                (e.currentTarget as HTMLElement).style.transform =
-                  "translateY(0)";
-              }}
+            <motion.div
+              ref={cardRef}
+              onMouseMove={handleCardMouseMove}
+              onMouseLeave={handleCardMouseLeave}
+              style={{ rotateX, rotateY }}
+              className="hero-card-3d"
             >
-              {link.icon}
-            </a>
-          ))}
-        </motion.div>
+              {/* Floating Z-axis Chips */}
+              <div className="hero-float-chip hero-float-chip--top">
+                <SiNextdotjs size={14} style={{ color: "#22d3ee" }} />
+                <span>Next.js 16</span>
+              </div>
+
+              <div className="hero-float-chip hero-float-chip--bottom">
+                <BsLightningChargeFill size={13} style={{ color: "#c084fc" }} />
+                <span>99% Performance</span>
+              </div>
+
+              <div className="hero-card-beam">
+                <div className="hero-card">
+                  <div className="hero-card-glare" />
+
+                  {/* Window Top Bar */}
+                  <div className="hero-card-header">
+                    <div className="hero-window-dots" aria-hidden="true">
+                      <span style={{ background: "#ff5f56" }} />
+                      <span style={{ background: "#ffbd2e" }} />
+                      <span style={{ background: "#27c93f" }} />
+                    </div>
+
+                    <div className="hero-card-tabs" role="tablist">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "config"}
+                        onClick={() => setActiveTab("config")}
+                        className={`hero-card-tab ${
+                          activeTab === "config" ? "hero-card-tab--active" : ""
+                        }`}
+                      >
+                        abhin.config.ts
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "skills"}
+                        onClick={() => setActiveTab("skills")}
+                        className={`hero-card-tab ${
+                          activeTab === "skills" ? "hero-card-tab--active" : ""
+                        }`}
+                      >
+                        stack.json
+                      </button>
+                    </div>
+
+                    <span className="hero-card-badge">
+                      <span className="hero-card-badge-dot" />
+                      LIVE
+                    </span>
+                  </div>
+
+                  {/* Code Preview */}
+                  <div className="hero-code-body">
+                    <AnimatePresence mode="wait">
+                      {activeTab === "config" ? (
+                        <motion.div
+                          key="config"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">1</span>
+                            <span>
+                              <span className="code-kw">const</span>{" "}
+                              <span className="code-var">developer</span>{" "}
+                              <span className="code-punct">=</span>{" "}
+                              <span className="code-punct">{"{"}</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">2</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">name</span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                &quot;Abhin.v&quot;
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">3</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">focus</span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                &quot;Full-Stack Web /Front end Developer&quot;
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">4</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">Skills</span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                &quot;Next js &amp; React js &quot; React Native
+                                CLI&quot;
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">5</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">available</span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-bool">true</span>
+                              <span className="hero-cursor" />
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">6</span>
+                            <span>
+                              <span className="code-punct">{"};"}</span>
+                            </span>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="skills"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">1</span>
+                            <span className="code-punct">{"{"}</span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">2</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">
+                                &quot;frontend&quot;
+                              </span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                [&quot;Next.js&quot;, &quot;React&quot;]
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">3</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">
+                                &quot;language&quot;
+                              </span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                &quot;TypeScript&quot;
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">4</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">
+                                &quot;backend&quot;
+                              </span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                [&quot;Node.js&quot;, &quot;MongoDB&quot;]
+                              </span>
+                              <span className="code-punct">,</span>
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">5</span>
+                            <span>
+                              {"  "}
+                              <span className="code-prop">
+                                &quot;styling&quot;
+                              </span>
+                              <span className="code-punct">:</span>{" "}
+                              <span className="code-str">
+                                &quot;Tailwind + Motion&quot;
+                              </span>
+                              <span className="hero-cursor" />
+                            </span>
+                          </div>
+                          <div className="hero-code-line">
+                            <span className="hero-line-num">6</span>
+                            <span className="code-punct">{"}"}</span>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Core Stack */}
+                  <div className="hero-card-stack">
+                    <div className="hero-card-section-label">Core Stack</div>
+                    <div className="hero-tech-grid">
+                      {TECH_BADGES.map((tech) => (
+                        <span key={tech} className="hero-tech-pill">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Mini Metrics */}
+                  <div className="hero-card-metrics">
+                    {METRICS.map((item) => (
+                      <div key={item.label} className="hero-metric">
+                        <div className="hero-metric-val">{item.value}</div>
+                        <div className="hero-metric-label">{item.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
 
         {/* Scroll Down */}
-        <motion.a
-          href="#about"
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          style={{
-            marginTop: "1.5rem",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "0.5rem",
-            color: "#475569",
-            textDecoration: "none",
-            fontSize: "0.78rem",
-            letterSpacing: "0.15em",
-            textTransform: "uppercase",
-            fontWeight: 500,
-            transition: "color 0.2s",
-          }}
-          onMouseEnter={(e) =>
-            ((e.currentTarget as HTMLElement).style.color = "#22d3ee")
-          }
-          onMouseLeave={(e) =>
-            ((e.currentTarget as HTMLElement).style.color = "#475569")
-          }
+          transition={{ delay: 0.9, duration: 0.6 }}
+          className="hero-scroll-wrap"
         >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-          >
-            <HiArrowDown size={20} />
-          </motion.div>
-          Scroll Down
-        </motion.a>
+          <a href="#about" className="hero-scroll-link">
+            <span className="hero-scroll-mouse" aria-hidden="true">
+              <motion.span
+                className="hero-scroll-wheel"
+                animate={{ y: [0, 10, 0], opacity: [1, 0.35, 1] }}
+                transition={{
+                  repeat: Infinity,
+                  duration: 1.6,
+                  ease: "easeInOut",
+                }}
+              />
+            </span>
+            <span>Scroll to explore</span>
+          </a>
+        </motion.div>
       </div>
     </section>
   );

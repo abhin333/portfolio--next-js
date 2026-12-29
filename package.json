@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.20",
     "@testing-library/jest-dom": "^5.16.5",
@@ -12,7 +15,7 @@
     "@types/react": "^19.2.7",
     "autoprefixer": "^10.6.1",
     "emailjs-com": "^3.2.0",
-    "framer-motion": "^14.1.0",
+    "framer-motion": "^15.0.3",
     "next": "^16.4.0",
     "pnpm": "^10.24.0",
     "postcss": "^8.5.29",

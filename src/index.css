@@ -38,27 +38,38 @@
 /* ═══════════════════════════════════════════════════════════════
    RESET & BASE
    ═══════════════════════════════════════════════════════════════ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-}
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
 
-body {
-  font-family: "Inter", "Space Grotesk", system-ui, sans-serif;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  line-height: 1.6;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  body {
+    font-family: "Inter", "Space Grotesk", system-ui, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  section {
+    padding: var(--section-pad);
+  }
 }
 
 /* Cyber grid background */
@@ -92,15 +103,6 @@ body::after {
   );
   pointer-events: none;
   z-index: 0;
-}
-
-main {
-  position: relative;
-  z-index: 1;
-}
-
-section {
-  padding: var(--section-pad);
 }
 
 /* ═══════════════════════════════════════════════════════════════
