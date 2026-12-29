@@ -7,8 +7,7 @@ import Experence from "../src/Component/Experence/Experence";
 import Portfolio from "../src/Component/Portfolio/Portfolio";
 import Contact from "../src/Component/Contact/Contact";
 import Footer from "../src/Component/Footer/Footer";
-import ChatWidget from "./chat/page";
-import AudioAssistant from "../src/Component/AudioAssistant/AudioAssistant";
+import RagChat from "../src/Component/Rag/RagChat";
 
 export default function HomePage() {
   return (
@@ -20,9 +19,9 @@ export default function HomePage() {
         <Experence />
         <Portfolio />
         <Contact />
+        <RagChat />
       </main>
       <Footer />
-      <AudioAssistant />
       {/* <ChatWidget /> */}
     </>
   );

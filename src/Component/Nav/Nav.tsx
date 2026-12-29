@@ -3,11 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  AiOutlineHome,
-  AiOutlineUser,
-  AiOutlineProject,
-} from "react-icons/ai";
+import { AiOutlineHome, AiOutlineUser, AiOutlineProject } from "react-icons/ai";
 import { BiBook, BiMessageSquareDetail } from "react-icons/bi";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { BsSoundwave } from "react-icons/bs";
@@ -16,8 +12,16 @@ const navItems = [
   { href: "#hero", label: "Home", icon: <AiOutlineHome size={18} /> },
   { href: "#about", label: "About", icon: <AiOutlineUser size={18} /> },
   { href: "#skills", label: "Skills", icon: <BiBook size={18} /> },
-  { href: "#projects", label: "Projects", icon: <AiOutlineProject size={18} /> },
-  { href: "#contact", label: "Contact", icon: <BiMessageSquareDetail size={18} /> },
+  {
+    href: "#projects",
+    label: "Projects",
+    icon: <AiOutlineProject size={18} />,
+  },
+  {
+    href: "#contact",
+    label: "Contact",
+    icon: <BiMessageSquareDetail size={18} />,
+  },
 ];
 
 const Nav = () => {
@@ -44,7 +48,6 @@ const Nav = () => {
           left: "50%",
           transform: "translateX(-50%)",
           zIndex: 1000,
-          display: "flex",
           alignItems: "center",
           gap: "0.25rem",
           padding: "0.5rem 1rem",
@@ -63,7 +66,10 @@ const Nav = () => {
         className="hidden md:flex"
       >
         {/* Logo */}
-        <Link href="#hero" style={{ textDecoration: "none", marginRight: "0.5rem" }}>
+        <Link
+          href="#hero"
+          style={{ textDecoration: "none", marginRight: "0.5rem" }}
+        >
           <span
             style={{
               fontFamily: "'Space Grotesk', sans-serif",
@@ -133,38 +139,6 @@ const Nav = () => {
         >
           Resume
         </a>
-
-        {/* AI Audio Guide Button */}
-        <button
-          onClick={() => {
-            if (typeof window !== "undefined") {
-              window.dispatchEvent(
-                new CustomEvent("trigger-ai-audio", {
-                  detail: { prompt: "introduce" },
-                })
-              );
-            }
-          }}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            padding: "0.4rem 0.85rem",
-            borderRadius: "50px",
-            fontSize: "0.82rem",
-            fontWeight: 600,
-            background: "rgba(34,211,238,0.12)",
-            border: "1px solid rgba(34,211,238,0.35)",
-            color: "#22d3ee",
-            cursor: "pointer",
-            marginLeft: "0.25rem",
-            transition: "all 0.2s ease",
-          }}
-          title="Start AI Voice Guide"
-        >
-          <BsSoundwave size={15} />
-          <span>AI Audio</span>
-        </button>
       </motion.nav>
 
       {/* Mobile Menu Button */}
@@ -184,11 +158,11 @@ const Nav = () => {
           borderRadius: "12px",
           cursor: "pointer",
           color: "#22d3ee",
-          display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
         className="flex md:hidden"
+        aria-label="Toggle navigation menu"
       >
         {mobileOpen ? <HiX size={22} /> : <HiMenuAlt3 size={22} />}
       </motion.button>
@@ -201,6 +175,7 @@ const Nav = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="flex flex-col md:hidden"
             style={{
               position: "fixed",
               top: 0,
@@ -212,8 +187,6 @@ const Nav = () => {
               background: "rgba(6, 13, 20, 0.97)",
               backdropFilter: "blur(30px)",
               borderLeft: "1px solid rgba(34,211,238,0.15)",
-              display: "flex",
-              flexDirection: "column",
               padding: "5rem 2rem 2rem",
               gap: "0.5rem",
             }}
@@ -273,7 +246,7 @@ const Nav = () => {
                     window.dispatchEvent(
                       new CustomEvent("trigger-ai-audio", {
                         detail: { prompt: "introduce" },
-                      })
+                      }),
                     );
                   }
                 }}
@@ -309,6 +282,7 @@ const Nav = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMobileOpen(false)}
+            className="md:hidden"
             style={{
               position: "fixed",
               inset: 0,
