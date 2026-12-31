@@ -1,268 +1,143 @@
 "use client";
 
-import React from "react";
-import { motion, type Variants } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  animate,
+  motion,
+  MotionConfig,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import { FaNodeJs, FaReact } from "react-icons/fa";
+import {
+  SiFirebase,
+  SiNextdotjs,
+  SiTailwindcss,
+  SiTypescript,
+} from "react-icons/si";
 import Me from "../../../public/assets/me-about.png";
-import { FaAward, FaUsers, FaCode } from "react-icons/fa";
-import { HiArrowRight } from "react-icons/hi";
 
-const STATS = [
-  { icon: <FaAward size={22} />, label: "Experience", value: "1+ Year" },
-  { icon: <FaUsers size={22} />, label: "Clients", value: "5+" },
-  { icon: <FaCode size={22} />, label: "Projects", value: "10+" },
+const ORBIT = [
+  { Icon: FaReact, name: "React", color: "#22d3ee" },
+  { Icon: SiNextdotjs, name: "Next.js", color: "#f8fafc" },
+  { Icon: SiTypescript, name: "TypeScript", color: "#60a5fa" },
+  { Icon: FaNodeJs, name: "Node.js", color: "#4ade80" },
+  { Icon: SiFirebase, name: "Firebase", color: "#fb923c" },
+  { Icon: SiTailwindcss, name: "Tailwind CSS", color: "#38bdf8" },
 ];
 
-// Typed as Variants so `ease` is checked as a cubic-bezier tuple, not number[]
-const EASE_OUT: [number, number, number, number] = [0.4, 0, 0.2, 1];
+const STATS = [
+  { label: "Years experience", value: 1 },
+  { label: "Clients", value: 5 },
+  { label: "Projects", value: 10 },
+];
 
-const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.12, ease: EASE_OUT },
-  }),
-};
+function Count({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true });
+  const still = useReducedMotion();
+  const [n, setN] = useState(0);
 
-const About = () => {
-  return (
-    <section id="about" style={{ padding: "6rem 0" }}>
-      <div className="container">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          style={{ textAlign: "center", marginBottom: "4rem" }}
-        >
-          <p className="section-eyebrow">Get To Know</p>
-          <h2 className="section-title">
-            About <span className="gradient-text">Me</span>
-          </h2>
-        </motion.div>
+  useEffect(() => {
+    if (!seen) return;
+    const run = animate(0, to, {
+      duration: still ? 0 : 1.6,
+      onUpdate: (v) => setN(Math.round(v)),
+    });
+    return () => run.stop();
+  }, [seen, to, still]);
 
-        {/* Content Grid */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1.4fr",
-            gap: "4rem",
-            alignItems: "center",
-          }}
-          className="about-grid"
-        >
-          {/* Image Column */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: EASE_OUT }}
-            style={{ display: "flex", justifyContent: "center" }}
-          >
-            <div style={{ position: "relative" }}>
-              {/* Decorative ring */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: "-16px",
-                  borderRadius: "50%",
-                  background:
-                    "conic-gradient(from 0deg, #22d3ee, #a855f7, #ec4899, #22d3ee)",
-                  animation: "spin-slow 8s linear infinite",
-                  zIndex: 0,
-                  opacity: 0.6,
-                }}
-              />
-              <div
-                style={{
-                  position: "relative",
-                  zIndex: 1,
-                  borderRadius: "50%",
-                  overflow: "hidden",
-                  width: "280px",
-                  height: "280px",
-                  border: "4px solid #020408",
-                  boxShadow: "0 0 60px rgba(34,211,238,0.3)",
-                }}
+  return <span ref={ref}>{n}+</span>;
+}
+
+const rise = (delay = 0) => ({
+  initial: { opacity: 0, y: 40 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.6, delay },
+});
+
+const About = () => (
+  <MotionConfig reducedMotion="user">
+    <section id="about" className="or">
+      <div className="container or-grid">
+        <div className="or-space">
+          <div className="or-photo">
+            <Image src={Me} alt="Abhin V, web developer" fill sizes="220px" />
+          </div>
+          <ul className="or-ring">
+            {ORBIT.map(({ Icon, name, color }, i) => (
+              <li
+                key={name}
+                style={{ "--a": `${i * 60}deg`, color } as React.CSSProperties}
               >
-                <Image
-                  src={Me}
-                  alt="Abhin.v — Web Developer"
-                  fill
-                  style={{ objectFit: "cover" }}
-                />
+                <span title={name} role="img" aria-label={name}>
+                  <Icon size={24} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <motion.p className="or-hello" {...rise()}>
+            About me
+          </motion.p>
+          <motion.h2 {...rise(0.1)}>
+            I turn ideas into <em>fast, friendly</em> web apps.
+          </motion.h2>
+          <motion.p className="or-bio" {...rise(0.2)}>
+            I&apos;m Abhin, a full-stack web developer working with React,
+            Next.js and Node.js. At Tiqr Labs I built event management
+            platforms, with a strong eye for design and detail.
+          </motion.p>
+
+          <motion.div className="or-stats" {...rise(0.3)}>
+            {STATS.map((s) => (
+              <div key={s.label}>
+                <strong>
+                  <Count to={s.value} />
+                </strong>
+                <span>{s.label}</span>
               </div>
-
-              {/* Floating badge */}
-              <motion.div
-                animate={{ y: [-8, 8, -8] }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 4,
-                  ease: "easeInOut",
-                }}
-                style={{
-                  position: "absolute",
-                  bottom: "-10px",
-                  right: "-20px",
-                  padding: "0.6rem 1rem",
-                  background: "rgba(6, 13, 20, 0.95)",
-                  border: "1px solid rgba(34,211,238,0.3)",
-                  borderRadius: "12px",
-                  backdropFilter: "blur(16px)",
-                  zIndex: 2,
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "0.72rem",
-                    color: "#94a3b8",
-                    margin: 0,
-                    lineHeight: 1,
-                  }}
-                >
-                  Currently at
-                </p>
-                <p
-                  style={{
-                    fontSize: "0.85rem",
-                    color: "#22d3ee",
-                    fontWeight: 700,
-                    margin: "2px 0 0",
-                  }}
-                >
-                  🚀 Tiqr Events
-                </p>
-              </motion.div>
-            </div>
+            ))}
           </motion.div>
 
-          {/* Content Column */}
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "2rem" }}
-          >
-            {/* Stats */}
-            <motion.div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: "1rem",
-              }}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              {STATS.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  custom={i}
-                  variants={fadeInUp}
-                  className="glass-card"
-                  style={{
-                    padding: "1.25rem 1rem",
-                    textAlign: "center",
-                    cursor: "default",
-                  }}
-                >
-                  <div
-                    style={{
-                      color: "#22d3ee",
-                      marginBottom: "0.5rem",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {stat.icon}
-                  </div>
-                  <p
-                    style={{
-                      fontSize: "1.3rem",
-                      fontWeight: 800,
-                      color: "#f0f9ff",
-                      fontFamily: "'Space Grotesk', sans-serif",
-                      margin: 0,
-                    }}
-                  >
-                    {stat.value}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: "0.78rem",
-                      color: "#94a3b8",
-                      margin: "0.2rem 0 0",
-                    }}
-                  >
-                    {stat.label}
-                  </p>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Bio Text */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <p
-                style={{
-                  color: "#94a3b8",
-                  lineHeight: 1.85,
-                  fontSize: "1rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                I&apos;m a passionate Full-Stack Web Developer with over 1 year
-                of professional experience building modern, high-performance web
-                applications. I specialize in crafting seamless user experiences
-                using React, Next.js, and Node.js — with a strong eye for design
-                and detail.
-              </p>
-              <p
-                style={{
-                  color: "#94a3b8",
-                  lineHeight: 1.85,
-                  fontSize: "1rem",
-                }}
-              >
-                From responsive front-ends to robust back-end APIs, I love
-                turning complex problems into elegant, scalable solutions.
-                Currently working at{" "}
-                <span style={{ color: "#22d3ee", fontWeight: 600 }}>
-                  Tiqr Events
-                </span>
-                , building next-generation event management platforms.
-              </p>
-            </motion.div>
-
-            {/* CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              <Link href="#contact" className="btn-primary">
-                Let&apos;s Talk <HiArrowRight size={16} />
-              </Link>
-            </motion.div>
-          </div>
+          <motion.div {...rise(0.4)}>
+            <Link href="#contact" className="or-btn">
+              Let&apos;s Talk →
+            </Link>
+          </motion.div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 768px) {
-          .about-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </section>
-  );
-};
+    <style dangerouslySetInnerHTML={{ __html: CSS }} />
+  </MotionConfig>
+);
+
+const CSS = `
+  .or { padding: 6rem 0; color: #f8fafc; overflow-x: clip; }
+  .or-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+  .or-space { --s: min(420px, 86vw); position: relative; width: var(--s); height: var(--s); margin: 0 auto; }
+  .or-space::before { content: ""; position: absolute; inset: 28px; border-radius: 50%; border: 1px dashed rgba(34,211,238,.35); }
+  .or-photo { position: absolute; inset: 22%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 70px rgba(34,211,238,.45); }
+  .or-photo img { object-fit: cover; }
+  .or-ring { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; animation: or-spin 24s linear infinite; }
+  .or-ring li { position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px; transform: rotate(var(--a)) translateY(calc(var(--s) / -2 + 28px)) rotate(calc(var(--a) * -1)); }
+  .or-ring span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #0b1220; border: 1px solid currentColor; box-shadow: 0 0 18px -4px currentColor; animation: or-spin 24s linear infinite reverse; }
+  .or-hello { color: #22d3ee; font-weight: 600; margin: 0 0 .75rem; }
+  .or h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 1.25rem; }
+  .or h2 em { font-style: normal; background: linear-gradient(90deg, #22d3ee, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .or-bio { color: #94a3b8; line-height: 1.8; margin: 0 0 2rem; }
+  .or-stats { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-bottom: 2rem; }
+  .or-stats strong { display: block; font-size: 2.4rem; color: #22d3ee; }
+  .or-stats span { color: #94a3b8; font-size: .85rem; }
+  .or-btn { display: inline-block; padding: .8rem 1.6rem; border-radius: 99px; background: linear-gradient(90deg, #22d3ee, #a855f7); color: #06121f; font-weight: 700; }
+  @keyframes or-spin { to { rotate: 360deg; } }
+  @media (max-width: 768px) { .or-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .or-ring, .or-ring span { animation: none; } }
+`;
 
 export default About;
