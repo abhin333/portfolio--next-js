@@ -1,479 +1,235 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { motion, MotionConfig } from "framer-motion";
 import Image from "next/image";
-import { FaGithub } from "react-icons/fa";
-import { HiExternalLink, HiChevronLeft, HiChevronRight } from "react-icons/hi";
 
-import IMG2 from "../../../public/assets/portfolio2.png";
-import IMG3 from "../../../public/assets/portfolio3.png";
-import IMG4 from "../../../public/assets/portfolio4.jpg";
-import IMG6 from "../../../public/assets/movie-logo.jpg";
-import IMG1 from "../../../public/assets/portfolio1.jpg";
-import IMG5 from "../../../public/assets/portfolio5.jpg";
-import IMG7 from "../../../public/assets/chatwithabi.png";
+import MOVIE from "../../../public/assets/movie-logo.jpg";
 
-const PROJECTS = [
+type Commit = { title: string; note: string; link?: string };
+type Job = {
+  branch: string;
+  company: string;
+  role: string;
+  summary: string;
+  color: string;
+  commits: Commit[];
+};
+
+const JOBS: Job[] = [
   {
-    id: 1,
-    title: "Easy Food — MERN Stack mobile view only",
-    description:
-      "A full-stack food ordering application built with MongoDB, Express, React, and Node.js. Features real-time cart updates, user authentication, and order tracking.",
-    image: IMG2,
-    tags: ["React", "Node.js", "MongoDB", "Express"],
-    github: "https://github.com/abhin333/easy-foode-node",
-    demo: "https://easy-fastfood.netlify.app",
-    featured: true,
+    branch: "tiqr-labs",
+    company: "TiQr Labs",
+    role: "Frontend Developer · Oct 2024 – Dec 2025",
+    summary:
+      "Developed and optimized event-management platforms using React.js and Next.js.",
+    color: "#22d3ee",
+    commits: [
+      {
+        title: "TiQr Store",
+        note: "E-commerce platform · React.js, Firebase",
+        link: "https://tiqr.store/",
+      },
+      {
+        title: "TiQr Events",
+        note: "Event management · Next.js, Payload CMS",
+        link: "https://tiqr.events/",
+      },
+      { title: "Kuilf", note: "Community platform · React.js, Firebase" },
+      { title: "TDMC", note: "Digital platform · Next.js, MongoDB" },
+      { title: "ITFOK", note: "Event platform · React.js, Firebase" },
+      {
+        title: "Kerala Sangeetha Nataka Akademi",
+        note: "Official website · Next.js, Tailwind CSS",
+      },
+    ],
   },
   {
-    id: 2,
-    title: "Easy Food — React & Firebase mobile view only",
-    description:
-      "Mobile-first food ordering PWA with Firebase backend, real-time database sync, and Google Authentication for seamless user experience.",
-    image: IMG2,
-    tags: ["React", "Firebase", "Firestore", "PWA"],
-    github: "https://github.com/abhin333/Easy_Food.git",
-    demo: "https://easy-food-123.netlify.app/",
-    featured: true,
-  },
-  {
-    id: 3,
-    title: "OLX Clone",
-    description:
-      "A classified ads platform clone featuring product listings, category filters, user authentication with Firebase, and real-time data updates.",
-    image: IMG3,
-    tags: ["React", "Firebase", "CSS"],
-    github: "https://github.com/abhin333/olx.git",
-    demo: "https://olx-clone-e55a9.web.app/",
-  },
-  {
-    id: 4,
-    title: "Netflix Clone",
-    description:
-      "A pixel-perfect Netflix UI clone with TMDB API integration, movie trailers, and responsive browsing with genre filters.",
-    image: IMG4,
-    tags: ["React", "TMDB API", "Firebase Auth"],
-    github: "https://github.com/abhin333/Netflix.git",
-    demo: "https://netflixsnew.netlify.app/",
-  },
-  {
-    id: 5,
-    title: "Movie App",
-    description:
-      "A movie discovery platform powered by TMDB API with advanced search, filtering by genres, ratings, and detailed movie info pages.",
-    image: IMG6,
-    tags: ["React", "TMDB API", "Axios"],
-    github: "https://github.com/abhin333/movies",
-    demo: "https://moviesnew.netlify.app/",
-  },
-  {
-    id: 6,
-    title: "Books & Stationery",
-    description:
-      "An e-commerce storefront for books and stationery products with product catalog, shopping cart, and a clean modern UI.",
-    image: IMG1,
-    tags: ["React", "Firebase", "CSS"],
-    github: "https://github.com/abhin333",
-    demo: "https://books-stationery-4f20c4.netlify.app/",
-  },
-  {
-    id: 7,
-    title: "Personal Portfolio",
-    description:
-      "My original personal portfolio showcasing my projects and skills, built with vanilla HTML, CSS, and JavaScript.",
-    image: IMG5,
-    tags: ["HTML", "CSS", "JavaScript"],
-    github: "https://github.com/abhin333/fb.git",
-    demo: "https://abhin333.github.io/abhin/",
-  },
-  {
-    id: 8,
-    title: "Chat with abhin",
-    description:
-      "A simple real-time chatting application built with React, Node.js, and MongoDB. Features user authentication, real-time messaging, and online status.",
-    image: IMG7,
-    tags: ["React", "Node.js", "agent-chat", "websocket"],
-    github: "https://github.com/abhin333/chatapplication",
-    demo: "https://chatwithabi.netlify.app/",
+    branch: "kiebot-kannur-mizone",
+    company: "Kiebot & Kannur Mizone",
+    role: "React Developer · ~4 months",
+    summary:
+      "Worked on React.js projects and contributed to frontend development.",
+    color: "#c084fc",
+    commits: [],
   },
 ];
 
-const TAG_COLORS: Record<string, string> = {
-  React: "#22d3ee",
-  "Next.js": "#94a3b8",
-  "Node.js": "#22c55e",
-  MongoDB: "#22c55e",
-  Express: "#f59e0b",
-  Firebase: "#fb923c",
-  TypeScript: "#3b82f6",
-  "TMDB API": "#f472b6",
-  Firestore: "#fb923c",
-  PWA: "#a855f7",
-  Axios: "#818cf8",
-  CSS: "#38bdf8",
-  HTML: "#f97316",
-  JavaScript: "#facc15",
-  "Firebase Auth": "#fb923c",
-  Docker: "#38bdf8",
+const inView = {
+  initial: { opacity: 0, x: 24 },
+  whileInView: { opacity: 1, x: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.45 },
 };
 
-const Portfolio = () => {
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
+// Curve that leaves main (top row) or rejoins it (bottom row)
+const Curve = ({ color, join }: { color: string; join?: boolean }) => (
+  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
+    <path d="M14 0 V64" stroke="#475569" strokeWidth="3" fill="none" />
+    <motion.path
+      d={join ? "M46 0 C46 30 14 20 14 48" : "M14 16 C14 44 46 34 46 64"}
+      stroke={color}
+      strokeWidth="3"
+      fill="none"
+      initial={{ pathLength: 0 }}
+      whileInView={{ pathLength: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+    />
+    <circle
+      cx="14"
+      cy={join ? 48 : 16}
+      r="7"
+      fill="#0b1220"
+      stroke={color}
+      strokeWidth="3"
+    />
+  </svg>
+);
 
-  return (
-    <section id="projects" style={{ padding: "6rem 0" }}>
+const Portfolio = () => (
+  <MotionConfig reducedMotion="user">
+    <section id="experience" className="tr">
       <div className="container">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          style={{ textAlign: "center", marginBottom: "4rem" }}
-        >
-          <p className="section-eyebrow">My Recent Work</p>
-          <h2 className="section-title">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-          <p
-            style={{
-              color: "#94a3b8",
-              marginTop: "1rem",
-              maxWidth: "500px",
-              margin: "1rem auto 0",
-            }}
-          >
-            A showcase of real-world applications I&apos;ve designed and built —
-            from MVPs to full-stack platforms.
-          </p>
-        </motion.div>
-
-        {/* Featured Projects (first 2) */}
-        <div style={{ marginBottom: "2rem" }}>
-          {PROJECTS.filter((p) => p.featured).map((project, i) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.15 }}
-              onMouseEnter={() => setHoveredId(project.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              style={{
-                display: "grid",
-                gridTemplateColumns: i % 2 === 0 ? "1fr 1fr" : "1fr 1fr",
-                gap: "0",
-                marginBottom: "2rem",
-                background: "rgba(10, 22, 40, 0.7)",
-                backdropFilter: "blur(16px)",
-                border: "1px solid",
-                borderColor:
-                  hoveredId === project.id
-                    ? "rgba(34,211,238,0.4)"
-                    : "rgba(34,211,238,0.12)",
-                borderRadius: "20px",
-                overflow: "hidden",
-                transition: "all 0.4s ease",
-                boxShadow:
-                  hoveredId === project.id
-                    ? "0 0 40px rgba(34,211,238,0.15)"
-                    : "none",
-                flexDirection: i % 2 === 0 ? "row" : "row-reverse",
-              }}
-              className={`featured-card ${i % 2 !== 0 ? "reverse" : ""}`}
+        <h2>Work Experience</h2>
+        <div className="tr-panel">
+          {JOBS.map((job) => (
+            <div
+              key={job.branch}
+              style={{ "--c": job.color } as React.CSSProperties}
             >
-              {/* Image */}
-              <div
-                style={{
-                  position: "relative",
-                  height: "300px",
-                  overflow: "hidden",
-                }}
-                className={i % 2 !== 0 ? "order-2" : ""}
-              >
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  style={{
-                    objectFit: "cover",
-                    transition: "transform 0.6s ease",
-                    transform:
-                      hoveredId === project.id ? "scale(1.06)" : "scale(1)",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: `linear-gradient(${i % 2 === 0 ? "90deg" : "270deg"}, rgba(10,22,40,0.8), transparent)`,
-                  }}
-                />
+              <div className="tr-row">
+                <Curve color={job.color} />
+                <motion.div className="tr-body" {...inView}>
+                  <code>{job.branch}</code>
+                </motion.div>
               </div>
 
-              {/* Content */}
-              <div
-                style={{
-                  padding: "2.5rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  gap: "1rem",
-                }}
-                className={i % 2 !== 0 ? "order-1" : ""}
-              >
-                <span
-                  style={{
-                    fontSize: "0.75rem",
-                    color: "#22d3ee",
-                    fontWeight: 600,
-                    letterSpacing: "0.15em",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  ⭐ Featured Project
-                </span>
-                <h3
-                  style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: "1.5rem",
-                    fontWeight: 700,
-                    color: "#f0f9ff",
-                    margin: 0,
-                  }}
-                >
-                  {project.title}
-                </h3>
-                <p
-                  style={{
-                    color: "#94a3b8",
-                    lineHeight: 1.7,
-                    margin: 0,
-                    fontSize: "0.9rem",
-                  }}
-                >
-                  {project.description}
-                </p>
-                <div
-                  style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}
-                >
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      style={{
-                        padding: "0.25rem 0.65rem",
-                        borderRadius: "6px",
-                        fontSize: "0.72rem",
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontWeight: 500,
-                        color: TAG_COLORS[tag] || "#94a3b8",
-                        background: `${TAG_COLORS[tag] || "#94a3b8"}15`,
-                        border: `1px solid ${TAG_COLORS[tag] || "#94a3b8"}30`,
-                      }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div style={{ display: "flex", gap: "0.75rem" }}>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-outline"
-                    style={{ padding: "0.5rem 1.1rem", fontSize: "0.82rem" }}
-                  >
-                    <FaGithub size={15} /> GitHub
-                  </a>
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                    style={{ padding: "0.5rem 1.1rem", fontSize: "0.82rem" }}
-                  >
-                    <HiExternalLink size={15} /> Live Demo
-                  </a>
-                </div>
+              <ul>
+                <li className="tr-row">
+                  <span className="tr-lanes is-head" aria-hidden />
+                  <motion.div className="tr-body" {...inView}>
+                    <h3>{job.company}</h3>
+                    <b>{job.role}</b>
+                    <p>{job.summary}</p>
+                  </motion.div>
+                </li>
+                {job.commits.map((c) => (
+                  <li key={c.title} className="tr-row">
+                    <span className="tr-lanes" aria-hidden />
+                    <motion.div className="tr-body tr-commit" {...inView}>
+                      <div>
+                        <h4>{c.title}</h4>
+                        <p>{c.note}</p>
+                      </div>
+                      {c.link && (
+                        <a
+                          href={c.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Visit ${c.title}`}
+                        >
+                          ↗
+                        </a>
+                      )}
+                    </motion.div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="tr-row">
+                <Curve color={job.color} join />
               </div>
-            </motion.div>
+            </div>
           ))}
-        </div>
 
-        {/* Rest Projects Grid */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: "1.5rem",
-          }}
-        >
-          {PROJECTS.filter((p) => !p.featured).map((project, i) => (
-            <motion.article
-              key={project.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
-              whileHover={{ y: -6 }}
-              onMouseEnter={() => setHoveredId(project.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              style={{
-                background: "rgba(10, 22, 40, 0.7)",
-                backdropFilter: "blur(16px)",
-                border: "1px solid",
-                borderColor:
-                  hoveredId === project.id
-                    ? "rgba(34,211,238,0.4)"
-                    : "rgba(34,211,238,0.12)",
-                borderRadius: "16px",
-                overflow: "hidden",
-                transition: "all 0.3s ease",
-                boxShadow:
-                  hoveredId === project.id
-                    ? "0 0 30px rgba(34,211,238,0.12), 0 20px 40px rgba(0,0,0,0.4)"
-                    : "none",
-              }}
-            >
-              {/* Image */}
-              <div
-                style={{
-                  position: "relative",
-                  height: "180px",
-                  overflow: "hidden",
-                }}
-              >
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  style={{
-                    objectFit: "cover",
-                    transition: "transform 0.5s ease",
-                    transform:
-                      hoveredId === project.id ? "scale(1.08)" : "scale(1)",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                      "linear-gradient(180deg, transparent 40%, rgba(10,22,40,0.9) 100%)",
-                  }}
-                />
-              </div>
+          <div style={{ "--c": "#facc15" } as React.CSSProperties}>
+            <div className="tr-row">
+              <Curve color="#facc15" />
+              <motion.div className="tr-body" {...inView}>
+                <code>personal/movie-app</code>
+              </motion.div>
+            </div>
 
-              {/* Content */}
-              <div
-                style={{
-                  padding: "1.5rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.75rem",
-                }}
-              >
-                <h3
-                  style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontSize: "1.05rem",
-                    fontWeight: 700,
-                    color: "#f0f9ff",
-                    margin: 0,
-                  }}
-                >
-                  {project.title}
-                </h3>
-                <p
-                  style={{
-                    color: "#94a3b8",
-                    lineHeight: 1.65,
-                    margin: 0,
-                    fontSize: "0.85rem",
-                    display: "-webkit-box",
-                    WebkitLineClamp: 3,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
-                >
-                  {project.description}
-                </p>
-                <div
-                  style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}
-                >
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      style={{
-                        padding: "0.2rem 0.55rem",
-                        borderRadius: "5px",
-                        fontSize: "0.68rem",
-                        fontFamily: "'JetBrains Mono', monospace",
-                        color: TAG_COLORS[tag] || "#94a3b8",
-                        background: `${TAG_COLORS[tag] || "#94a3b8"}15`,
-                        border: `1px solid ${TAG_COLORS[tag] || "#94a3b8"}25`,
-                      }}
+            <div className="tr-row">
+              <span className="tr-lanes" aria-hidden />
+              <motion.article className="tr-body tr-card" {...inView}>
+                <div className="tr-shot">
+                  <Image
+                    src={MOVIE}
+                    alt="Screenshot of Movie App"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 320px"
+                  />
+                </div>
+                <div className="tr-info">
+                  <h4>Movie App</h4>
+                  <p>
+                    Movie discovery web app with search, genre and rating
+                    filters, powered by the TMDB API.
+                  </p>
+                  <p>React, TMDB API, Axios</p>
+                  <div className="tr-links">
+                    <a
+                      href="https://moviesnew.netlify.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {tag}
-                    </span>
-                  ))}
+                      Live demo ↗
+                    </a>
+                    <a
+                      href="https://github.com/abhin333/movies"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Code ↗
+                    </a>
+                  </div>
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "0.6rem",
-                    marginTop: "0.25rem",
-                  }}
-                >
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-outline"
-                    style={{
-                      padding: "0.45rem 0.9rem",
-                      fontSize: "0.78rem",
-                      flex: 1,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <FaGithub size={14} /> GitHub
-                  </a>
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                    style={{
-                      padding: "0.45rem 0.9rem",
-                      fontSize: "0.78rem",
-                      flex: 1,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <HiExternalLink size={14} /> Demo
-                  </a>
-                </div>
-              </div>
-            </motion.article>
-          ))}
+              </motion.article>
+            </div>
+
+            <div className="tr-row">
+              <Curve color="#facc15" join />
+            </div>
+          </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 768px) {
-          .featured-card {
-            grid-template-columns: 1fr !important;
-          }
-          .featured-card .order-1,
-          .featured-card .order-2 {
-            order: unset !important;
-          }
-        }
-      `}</style>
     </section>
-  );
-};
+    <style dangerouslySetInnerHTML={{ __html: CSS }} />
+  </MotionConfig>
+);
+
+const CSS = `
+  .tr { padding: 5rem 0; color: #e2e8f0; }
+  .tr h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 1.5rem; }
+  .tr-panel { background: #0b1220; border: 1px solid #1e293b; border-radius: 16px; padding: 1rem; overflow: hidden; }
+  .tr ul { list-style: none; margin: 0; padding: 0; }
+  .tr-row { display: flex; gap: .75rem; }
+  .tr-row > svg { flex: none; display: block; }
+  .tr-lanes { position: relative; flex: none; width: 64px; }
+  .tr-lanes::before, .tr-lanes::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; }
+  .tr-lanes::before { left: 12.5px; background: #475569; }
+  .tr-lanes::after { left: 44.5px; background: var(--c); }
+  .tr-lanes { background: radial-gradient(circle at 46px 24px, #0b1220 4px, var(--c) 5px 8px, transparent 9px); }
+  .tr-lanes::after { z-index: -1; }
+  .tr-panel { position: relative; isolation: isolate; }
+  .tr-body { flex: 1; min-width: 0; padding: .6rem 0; align-self: center; }
+  .tr code { display: inline-block; color: var(--c); border: 1px solid var(--c); border-radius: 6px; padding: .15rem .6rem; font-family: 'JetBrains Mono', monospace; font-size: .75rem; overflow-wrap: anywhere; }
+  .tr h3 { margin: 0 0 .25rem; font-size: 1.4rem; }
+  .tr h4 { margin: 0 0 .15rem; font-size: 1.05rem; }
+  .tr b { color: var(--c); font-weight: 500; font-size: .9rem; }
+  .tr p { margin: .25rem 0 0; color: #94a3b8; line-height: 1.5; font-size: .9rem; }
+  .tr-commit { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: 10px; padding: .6rem .75rem; transition: background .2s; }
+  .tr-commit:hover { background: #15213a; }
+  .tr-commit a { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--c); color: var(--c); text-decoration: none; }
+  .tr-commit a:hover { background: var(--c); color: #06121f; }
+  .tr-card { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0; padding: 1rem; border: 1px solid var(--c); border-radius: 12px; }
+  .tr-shot { position: relative; flex: 1 1 200px; max-width: 320px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; }
+  .tr-shot img { object-fit: cover; }
+  .tr-info { flex: 2 1 220px; }
+  .tr-links { display: flex; gap: 1.25rem; margin-top: .75rem; }
+  .tr-links a { color: var(--c); font-weight: 600; }
+`;
 
 export default Portfolio;
